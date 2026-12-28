@@ -25,7 +25,7 @@ export default function JoinForm() {
     <section className="band jo" id="join">
       <div className="in two">
         <div>
-          <h2>Put your name to it</h2>
+          <h1>Put your name to it</h1>
           <p className="lead">Tell us where you are and how you want to help. Your card fills in as you type, and you get your member ID straight away.</p>
           <div className="mcard" aria-hidden="true">
             <svg viewBox="0 0 430 271" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="#e2e2df" strokeWidth="1.4">

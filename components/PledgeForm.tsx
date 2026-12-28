@@ -12,7 +12,7 @@ export default function PledgeForm() {
     <section className="band fu" id="fund">
       <div className="in two">
         <div>
-          <h2>Pledge to a water body</h2>
+          <h1>Pledge to a water body</h1>
           <p className="lead">Your pledge tells us which work we can plan. We will contact you with payment details.</p>
           <ul className="tick">
             <li>No money is taken on this page</li>

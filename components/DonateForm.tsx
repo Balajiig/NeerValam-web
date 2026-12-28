@@ -69,7 +69,7 @@ export default function DonateForm({ tax }: { tax: boolean }) {
     <section className="band fu" id="fund">
       <div className="in two">
         <div>
-          <h2>Give to a water body</h2>
+          <h1>Give to a water body</h1>
           <p className="lead">Your receipt opens as soon as your payment is confirmed.</p>
           <ul className="tick">
             <li>Pay by UPI, card or net banking</li>

@@ -26,10 +26,11 @@ export const legal = {
 };
 
 export const nav = [
-  { label: "Mission", href: "#mission" },
-  { label: "Our work", href: "#method" },
-  { label: "Plan", href: "#plan" },
-  { label: "Questions", href: "#questions" },
+  { label: "Mission", href: "/#mission" },
+  { label: "Our work", href: "/#method" },
+  { label: "Plan", href: "/#plan" },
+  { label: "Questions", href: "/#questions" },
+  { label: "Membership", href: "/membership" },
 ];
 
 export const goals = [
@@ -60,14 +61,30 @@ export const roles = [
 ] as const;
 export type Role = (typeof roles)[number];
 
+/** Short names for links: /membership?role=campus opens the form with that role chosen. */
+export const roleLinks: Record<string, Role> = {
+  volunteer: "Volunteer",
+  campus: "Student or campus crew",
+  creator: "Creator, artist, athlete or public figure",
+  engineer: "Engineer or surveyor",
+  machines: "Machine owner or operator",
+  nominate: "Resident nominating a water body",
+  panchayat: "Panchayat or local body",
+  company: "Company or CSR partner",
+  ngo: "NGO or club partner",
+};
+type Param = string | string[] | undefined;
+/** The role named in a link, or nothing if the name is not on the list above. */
+export const roleFromLink = (v: Param) => (typeof v === "string" && Object.hasOwn(roleLinks, v) ? roleLinks[v] : undefined);
+
 /** These roles are also asked which water body they mean. */
 export const rolesWithWaterBody: string[] = ["Resident nominating a water body", "Panchayat or local body"];
 
-export const ways: { title: string; text: string; action: string; role?: Role }[] = [
-  { title: "Bring your campus", text: "Form a crew at your college, choose a pond nearby and help run its survey day.", action: "Start a crew", role: "Student or campus crew" },
-  { title: "Name a water body", text: "Tell us about a pond, tank, lake or stream near you that no longer holds water.", action: "Nominate one", role: "Resident nominating a water body" },
-  { title: "Fund the work", text: "Pledge towards surveys, digging, repairs or upkeep. Any amount from ₹100.", action: "Make a pledge" },
-  { title: "Partner with us", text: "Companies, clubs and NGOs can take on a site or a whole cluster of villages.", action: "Start a partnership", role: "Company or CSR partner" },
+export const ways: { title: string; text: string; action: string; href: string }[] = [
+  { title: "Bring your campus", text: "Form a crew at your college, choose a pond nearby and help run its survey day.", action: "Start a crew", href: "/membership?role=campus" },
+  { title: "Name a water body", text: "Tell us about a pond, tank, lake or stream near you that no longer holds water.", action: "Nominate one", href: "/membership?role=nominate" },
+  { title: "Fund the work", text: "Give towards surveys, digging, repairs or upkeep. Any amount from ₹100.", action: "Choose an amount", href: "/donate" },
+  { title: "Partner with us", text: "Companies, clubs and NGOs can take on a site or a whole cluster of villages.", action: "Start a partnership", href: "/membership?role=company" },
 ];
 
 export const plan = [
@@ -95,6 +112,8 @@ export const faqs = [
 ];
 
 export const amounts = ["500", "2000", "10000", "50000"];
+/** The amount in a link such as /donate?amount=2000, or nothing if it is not one of the choices. */
+export const amountFromLink = (v: Param) => (v === "other" ? "Other" : typeof v === "string" && amounts.includes(v) ? v : undefined);
 export const purposes = ["Where it is needed most", "Surveys", "Desilting", "Bunds and inlets", "Upkeep", "Adopting a whole water body"];
 export const donorTypes = ["An individual", "A company (CSR)", "A trust, club or group"];
 

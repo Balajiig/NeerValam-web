@@ -43,7 +43,7 @@ export default async function MemberPage({ params }: { params: Promise<{ token: 
         <li><b>You join a survey or site day</b> near you.</li>
         <li><b>You see the result</b> when the water body is measured.</li>
       </ol>
-      <p><a href="/#fund">{payMode === "off" ? "Pledge to a water body" : "Give to a water body"}</a></p>
+      <p><a href="/donate">{payMode === "off" ? "Pledge to a water body" : "Give to a water body"}</a></p>
     </Shell>
   );
 }

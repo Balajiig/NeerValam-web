@@ -1,5 +1,4 @@
-import { donateFaq, faqs, goals, inr, plan, pledgeFaq, promises, steps, ways } from "@/lib/content";
-import { AmountChips, RoleLink } from "./Choices";
+import { amounts, donateFaq, faqs, goals, inr, plan, pledgeFaq, promises, steps, ways } from "@/lib/content";
 import HeroScene from "./HeroScene";
 import PondScroll from "./PondScroll";
 
@@ -12,10 +11,10 @@ export function Hero({ pay }: { pay: boolean }) {
           <h1>Be the reason a lake lives again</h1>
           <p>India’s ponds are filling with silt. Join the people digging them out, one village at a time.</p>
           <div className="row2">
-            <a className="btn" href="#join">
+            <a className="btn" href="/membership">
               Join the movement
             </a>
-            <a className="btn alt" href="#fund">
+            <a className="btn alt" href="/donate">
               {pay ? "Donate" : "Pledge funds"}
             </a>
           </div>
@@ -51,10 +50,14 @@ export function Mission({ pay }: { pay: boolean }) {
         <div className="give">
           <strong>{pay ? "Choose an amount to give" : "Choose an amount to pledge"}</strong>
           <p>{pay ? "You get a receipt as soon as your payment is confirmed." : "No money is taken today."}</p>
-          <AmountChips name="quick_amount" />
-          <a className="btn" href="#fund">
-            {pay ? "Continue to donate" : "Continue with my pledge"}
-          </a>
+          <div className="chips">
+            {amounts.map((a) => (
+              <a key={a} href={`/donate?amount=${a}`}>
+                ₹{inr(a)}
+              </a>
+            ))}
+            <a href="/donate?amount=other">Other amount</a>
+          </div>
         </div>
       </div>
     </section>
@@ -107,11 +110,11 @@ export function WaysIn() {
         <h2>Pick your way in</h2>
         <div className="ways">
           {ways.map((w) => (
-            <RoleLink key={w.title} role={w.role}>
+            <a key={w.title} href={w.href}>
               <h3>{w.title}</h3>
               <p>{w.text}</p>
               <strong>{w.action}</strong>
-            </RoleLink>
+            </a>
           ))}
         </div>
       </div>
@@ -126,9 +129,9 @@ export function Voice() {
         <h2>Have a following? Give a lake your voice.</h2>
         <div>
           <p className="lead">Creators, artists, athletes and public figures can visit a site, tell its story and rally others to restore it.</p>
-          <RoleLink className="btn" role="Creator, artist, athlete or public figure">
+          <a className="btn" href="/membership?role=creator">
             Lend your voice
-          </RoleLink>
+          </a>
         </div>
       </div>
     </section>

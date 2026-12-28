@@ -22,7 +22,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
         <Refresh />
         <h1>Confirming your payment</h1>
         <p className="lead">This page updates by itself, usually within a minute. If you paid, please don’t pay again. We will also email your receipt.</p>
-        <p>If you did not finish paying, nothing was charged. <a href="/#fund">Go back to the form</a>.</p>
+        <p>If you did not finish paying, nothing was charged. <a href="/donate">Go back to the form</a>.</p>
       </Shell>
     );
   if (d.status === "refunded")
@@ -54,7 +54,7 @@ export default async function ReceiptPage({ params }: { params: Promise<{ token:
         <p className="lead">Your donation has been received. {d.method === "demo" ? "In demo mode no email is sent." : "We have also emailed you a link to this receipt."}</p>
         <div className="row2 left">
           <PrintButton />
-          <a className="btn alt" href="/#join">Become a member</a>
+          <a className="btn alt" href="/membership">Become a member</a>
         </div>
       </div>
       <article className="receipt">
