@@ -1,0 +1,92 @@
+// All the words and numbers on the site. Edit here, not in the components.
+
+export const site = {
+  name: "Neer Valam Foundation",
+  description:
+    "Neer Valam Foundation restores ponds, lakes, tanks and streams across India. Become a member, nominate a water body or pledge funds.",
+  // Shown in the footer when filled in.
+  registration: "",
+  address: "",
+  phone: "",
+  email: "",
+  // Your payment gateway's donation page, once approved (must start with https://).
+  paymentUrl: "",
+};
+
+export const nav = [
+  { label: "Mission", href: "#mission" },
+  { label: "Our work", href: "#method" },
+  { label: "Plan", href: "#plan" },
+  { label: "Questions", href: "#questions" },
+];
+
+export const goals = [
+  { value: "5,000", label: "water bodies: our goal for the first five years" },
+  { value: "1.5 trillion litres", label: "of rain stored: our ten-year goal" },
+  { value: "100 sites", label: "planned for 2027, our first year" },
+];
+
+export const steps = [
+  { title: "Nominate", text: "A resident, panchayat or member tells us about a water body that no longer fills.", icon: "M24 43s15-14 15-25a15 15 0 0 0-30 0c0 11 15 25 15 25ZM19 18a5 5 0 1 0 10 0a5 5 0 1 0-10 0" },
+  { title: "Survey", text: "We measure depth and silt, trace inflow channels, and check for sewage, encroachment and wildlife.", icon: "M10 5v38M10 11h8M10 19h5M10 27h8M10 35h5M24 30q5-5 10 0t10 0M24 39q5-5 10 0t10 0" },
+  { title: "Agree", text: "The village forms a water committee, and the owning authority gives written permission.", icon: "M11 5h19l8 8v30H11ZM29 5v9h9M18 32l4 4 9-10M18 19h7" },
+  { title: "Restore", text: "We remove silt without cutting the bed that holds water, then repair bunds, inlets and outlets.", icon: "M5 41h38M8 41V31h17v10M12 31v-9h8l4 9M24 27L33 11l9 13M37 22h9l-2 9h-6Z" },
+  { title: "Measure", text: "We survey again and read a depth gauge after the rains, with dated photographs.", icon: "M6 40V28M16 40V21M26 40V25M36 40V12M4 43h40M28 12l8-7 8 7" },
+  { title: "Hand over", text: "The committee takes charge. A site counts as restored only when they sign, and we return to check.", icon: "M10 15a6 6 0 1 0 12 0a6 6 0 1 0-12 0M28 17a5 5 0 1 0 10 0a5 5 0 1 0-10 0M4 40c0-9 5-14 12-14s12 5 12 14M31 27c8-1 13 4 13 13" },
+];
+
+export const roles = [
+  "Volunteer",
+  "Student or campus crew",
+  "Creator, artist, athlete or public figure",
+  "Engineer or surveyor",
+  "Machine owner or operator",
+  "Resident nominating a water body",
+  "Panchayat or local body",
+  "Company or CSR partner",
+  "NGO or club partner",
+] as const;
+export type Role = (typeof roles)[number];
+
+/** These roles are also asked which water body they mean. */
+export const rolesWithWaterBody: string[] = ["Resident nominating a water body", "Panchayat or local body"];
+
+export const ways: { title: string; text: string; action: string; role?: Role }[] = [
+  { title: "Bring your campus", text: "Form a crew at your college, choose a pond nearby and help run its survey day.", action: "Start a crew", role: "Student or campus crew" },
+  { title: "Name a water body", text: "Tell us about a pond, tank, lake or stream near you that no longer holds water.", action: "Nominate one", role: "Resident nominating a water body" },
+  { title: "Fund the work", text: "Pledge towards surveys, digging, repairs or upkeep. Any amount from ₹100.", action: "Make a pledge" },
+  { title: "Partner with us", text: "Companies, clubs and NGOs can take on a site or a whole cluster of villages.", action: "Start a partnership", role: "Company or CSR partner" },
+];
+
+export const plan = [
+  { year: "Year 1, 2027", sites: 100, text: "Complete registrations and agreements, train survey teams, and prove the method and cost on the first sites." },
+  { year: "Year 2, 2028", sites: 500, text: "Work in clusters of nearby villages with local partner NGOs, and publish the first measured results." },
+  { year: "Year 3, 2029", sites: 1000, text: "Add more states and more machine and survey teams." },
+  { year: "Year 4, 2030", sites: 1500, text: "Run several state programmes together, timed around each monsoon." },
+  { year: "Year 5, 2031", sites: 1900, text: "Reach 5,000 in total, with committees caring for every finished site." },
+];
+
+export const promises = [
+  { title: "Permission first", text: "No digging without written consent from the owning authority and the village." },
+  { title: "Only finished work counts", text: "A site is counted once it is measured and handed over." },
+  { title: "Costs shown per site", text: "We will publish what each restoration cost and what the money paid for." },
+  { title: "Nature kept in place", text: "We keep shallow margins and native plants, and avoid breeding seasons." },
+];
+
+export const faqs = [
+  { q: "Will I be charged when I pledge?", a: "No. A pledge is a promise, not a payment. We will contact you with payment details, and you decide then." },
+  { q: "Can I claim a tax deduction?", a: "Please don’t assume so yet. Ask us for our current registration status before you pay, and we will confirm it in writing." },
+  { q: "How do you choose which water body comes first?", a: "We look at how much storage can be regained, how many people depend on it, whether permission is in place, and whether the village will look after it." },
+  { q: "What happens to the silt?", a: "Where the rules allow, it can enrich nearby farmland or strengthen the bund. Silt that may be polluted is tested first." },
+  { q: "Can I nominate a pond in my village?", a: "Yes. Choose “Resident nominating a water body” in the member form and give its name and village." },
+];
+
+export const amounts = ["500", "2000", "10000", "50000"];
+export const purposes = ["Where it is needed most", "Surveys", "Desilting", "Bunds and inlets", "Upkeep", "Adopting a whole water body"];
+export const donorTypes = ["An individual", "A company (CSR)", "A trust, club or group"];
+
+export const states =
+  "Andaman and Nicobar Islands,Andhra Pradesh,Arunachal Pradesh,Assam,Bihar,Chandigarh,Chhattisgarh,Dadra and Nagar Haveli and Daman and Diu,Delhi,Goa,Gujarat,Haryana,Himachal Pradesh,Jammu and Kashmir,Jharkhand,Karnataka,Kerala,Ladakh,Lakshadweep,Madhya Pradesh,Maharashtra,Manipur,Meghalaya,Mizoram,Nagaland,Odisha,Puducherry,Punjab,Rajasthan,Sikkim,Tamil Nadu,Telangana,Tripura,Uttar Pradesh,Uttarakhand,West Bengal".split(",");
+
+/** Indian number format: 50000 becomes 50,000. */
+export const inr = (n: number | string) => Number(n).toLocaleString("en-IN");
