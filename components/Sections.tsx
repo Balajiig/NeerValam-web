@@ -1,9 +1,9 @@
-import { faqs, goals, inr, plan, promises, steps, ways } from "@/lib/content";
+import { donateFaq, faqs, goals, inr, plan, pledgeFaq, promises, steps, ways } from "@/lib/content";
 import { AmountChips, RoleLink } from "./Choices";
 import HeroScene from "./HeroScene";
 import PondScroll from "./PondScroll";
 
-export function Hero() {
+export function Hero({ pay }: { pay: boolean }) {
   return (
     <>
       <section className="hero">
@@ -16,7 +16,7 @@ export function Hero() {
               Join the movement
             </a>
             <a className="btn alt" href="#fund">
-              Pledge funds
+              {pay ? "Donate" : "Pledge funds"}
             </a>
           </div>
         </div>
@@ -35,7 +35,7 @@ export function Hero() {
   );
 }
 
-export function Mission() {
+export function Mission({ pay }: { pay: boolean }) {
   return (
     <section className="band mis" id="mission">
       <div className="in">
@@ -49,11 +49,11 @@ export function Mission() {
           </p>
         </div>
         <div className="give">
-          <strong>Choose an amount to pledge</strong>
-          <p>No money is taken today.</p>
+          <strong>{pay ? "Choose an amount to give" : "Choose an amount to pledge"}</strong>
+          <p>{pay ? "You get a receipt as soon as your payment is confirmed." : "No money is taken today."}</p>
           <AmountChips name="quick_amount" />
           <a className="btn" href="#fund">
-            Continue with my pledge
+            {pay ? "Continue to donate" : "Continue with my pledge"}
           </a>
         </div>
       </div>
@@ -192,13 +192,13 @@ export function Trust() {
   );
 }
 
-export function Faq() {
+export function Faq({ pay }: { pay: boolean }) {
   return (
     <section className="band faq" id="questions">
       <div className="in">
         <h2>Questions people ask</h2>
         <div>
-          {faqs.map((f, i) => (
+          {[pay ? donateFaq : pledgeFaq, ...faqs].map((f, i) => (
             <details key={f.q} open={i === 0}>
               <summary>{f.q}</summary>
               <p>{f.a}</p>

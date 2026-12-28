@@ -15,12 +15,15 @@
     "@fontsource/bodoni-moda": "^6.0.0",
     "@fontsource/manrope": "^6.0.0",
     "@fontsource/mukta-malar": "^6.0.0",
+    "html-to-image": "^2.3.64",
     "next": "^16.5.3",
+    "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^5.9.3"

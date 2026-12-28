@@ -1,6 +1,6 @@
 "use client";
 
-import { donorTypes, purposes, site } from "@/lib/content";
+import { donorTypes, purposes } from "@/lib/content";
 import { AmountChips, useChoices } from "./Choices";
 import { useForm } from "./useForm";
 
@@ -68,11 +68,6 @@ export default function PledgeForm() {
             <button className="btn" disabled={form.sending}>
               Send my pledge
             </button>
-            {site.paymentUrl.startsWith("https://") && (
-              <a className="btn alt" href={site.paymentUrl}>
-                Pay online now
-              </a>
-            )}
           </div>
           <p className={form.className} role="status">
             {form.message}

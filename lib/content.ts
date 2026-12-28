@@ -9,8 +9,20 @@ export const site = {
   address: "",
   phone: "",
   email: "",
-  // Your payment gateway's donation page, once approved (must start with https://).
-  paymentUrl: "",
+};
+
+/**
+ * Legal details printed on receipts. Copy them exactly from your certificates.
+ * The tax option appears for donors only when every field here is filled in and today is inside the approval dates.
+ */
+export const legal = {
+  name: "Neer Valam Foundation",
+  registrationNumber: "", // CIN or trust/society registration number
+  pan: "", // the Foundation's own PAN
+  address: "",
+  taxApprovalNumber: "", // approval for donations: section 354 of the 2025 Act (earlier 80G)
+  taxApprovalFrom: "", // YYYY-MM-DD
+  taxApprovalTo: "", // YYYY-MM-DD
 };
 
 export const nav = [
@@ -73,9 +85,10 @@ export const promises = [
   { title: "Nature kept in place", text: "We keep shallow margins and native plants, and avoid breeding seasons." },
 ];
 
+export const pledgeFaq = { q: "Will I be charged when I pledge?", a: "No. A pledge is a promise, not a payment. We will contact you with payment details, and you decide then." };
+export const donateFaq = { q: "How do I get my receipt?", a: "It opens as soon as your payment is confirmed, and we email you a private link to it. You can print it or save it as a PDF." };
 export const faqs = [
-  { q: "Will I be charged when I pledge?", a: "No. A pledge is a promise, not a payment. We will contact you with payment details, and you decide then." },
-  { q: "Can I claim a tax deduction?", a: "Please don’t assume so yet. Ask us for our current registration status before you pay, and we will confirm it in writing." },
+  { q: "Can I claim a tax deduction?", a: "Only when our approval number is printed on this site and on your receipt. You must give your PAN, and the deduction applies only under the old tax regime. We send the tax certificate, Form 114, after the tax year ends." },
   { q: "How do you choose which water body comes first?", a: "We look at how much storage can be regained, how many people depend on it, whether permission is in place, and whether the village will look after it." },
   { q: "What happens to the silt?", a: "Where the rules allow, it can enrich nearby farmland or strengthen the bund. Silt that may be polluted is tested first." },
   { q: "Can I nominate a pond in my village?", a: "Yes. Choose “Resident nominating a water body” in the member form and give its name and village." },

@@ -1,3 +1,1 @@
-import { handle } from "@/lib/submit";
-
-export const POST = (request: Request) => handle(request, "Pledges");
+export { pledge as POST } from "@/lib/submit";

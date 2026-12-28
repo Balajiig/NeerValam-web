@@ -1,20 +1,40 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+import { storeMode, taxOpen } from "./config";
 import { amounts, donorTypes, purposes, roles, rolesWithWaterBody, states } from "./content";
+import { addMember, addPledge } from "./store";
 
+type Data = Record<string, unknown>;
 type Entry = Record<string, string>;
-type Result = { status: number; body: { ok: boolean; message?: string } };
 
-const text = (data: Record<string, unknown>, key: string, max: number) =>
-  typeof data[key] === "string" ? (data[key] as string).trim().slice(0, max) : "";
+const text = (data: Data, key: string, max: number) => (typeof data[key] === "string" ? (data[key] as string).trim().slice(0, max) : "");
 const isPhone = (v: string) => /^[+0-9 -]{10,16}$/.test(v) && v.replace(/\D/g, "").length >= 10;
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const fail = (message: string, status = 400): Result => ({ status, body: { ok: false, message } });
 
-function person(data: Record<string, unknown>) {
+export const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status });
+export const TRY_AGAIN = "We could not send this. Your details are still here, so please try again in a minute.";
+
+/** Reads a form, stops spam robots and checks consent. Gives the data, or the answer to send back. */
+export async function readForm(request: Request): Promise<Data | Response> {
+  let data: Data;
+  try {
+    data = await request.json();
+    if (!data || typeof data !== "object") throw new Error("not an object");
+  } catch {
+    return fail("We could not read the form.");
+  }
+  if (data.website) return Response.json({ ok: true }); // spam trap, quietly ignored
+  if (data.consent !== "on") return fail("Please tick the consent box.");
+  if (storeMode === "off") return fail("This form is not connected yet, so nothing was sent.", 503);
+  return data;
+}
+
+function readPerson(data: Data) {
   return { name: text(data, "name", 100), mobile: text(data, "mobile", 16), email: text(data, "email", 120) };
 }
 
-function readMember(data: Record<string, unknown>): Entry | string {
-  const e = { ...person(data), role: text(data, "role", 80), state: text(data, "state", 60), district: text(data, "district", 80), water_body: text(data, "water_body", 200), note: text(data, "note", 1000), consent: "yes" };
+function readMember(data: Data): Entry | string {
+  const e = { ...readPerson(data), role: text(data, "role", 80), state: text(data, "state", 60), district: text(data, "district", 80), water_body: text(data, "water_body", 200), note: text(data, "note", 1000) };
   if (!e.name || !e.district) return "Please complete your name and district.";
   if (!isPhone(e.mobile)) return "Please check your mobile number.";
   if (e.email && !isEmail(e.email)) return "Please check your email address.";
@@ -23,53 +43,55 @@ function readMember(data: Record<string, unknown>): Entry | string {
   return e;
 }
 
-function readPledge(data: Record<string, unknown>): Entry | string {
+function readGift(data: Data): Entry | string {
   const choice = text(data, "amount", 10);
   const amount = Number(choice === "Other" ? text(data, "other_amount", 12) : choice);
-  const e = { ...person(data), amount: String(amount), purpose: text(data, "purpose", 60), donor_type: text(data, "donor_type", 40), consent: "yes" };
+  const e = { ...readPerson(data), amount: String(amount), purpose: text(data, "purpose", 60), donor_type: text(data, "donor_type", 40) };
   if (!e.name) return "Please complete your name.";
   if (!isPhone(e.mobile)) return "Please check your mobile number.";
   if (!isEmail(e.email)) return "Please check your email address.";
-  if ((choice !== "Other" && !amounts.includes(choice)) || !Number.isInteger(amount) || amount < 100) return "Please check the amount. The minimum is ₹100.";
+  if ((choice !== "Other" && !amounts.includes(choice)) || !Number.isInteger(amount) || amount < 100 || amount > 500_000) return "Please check the amount. It can be from ₹100 to ₹5,00,000.";
   if (!purposes.includes(e.purpose) || !donorTypes.includes(e.donor_type)) return "Please check your choices.";
   return e;
 }
 
-/** Checks a form on the server, then saves it to the Google Sheet. */
-export async function handle(request: Request, form: "Members" | "Pledges"): Promise<Response> {
-  const result = await save(request, form);
-  return Response.json(result.body, { status: result.status });
+export function readDonation(data: Data): Entry | string {
+  const gift = readGift(data);
+  if (typeof gift === "string") return gift;
+  const wantsTax = data.wants_tax === "on" && taxOpen();
+  const e = { ...gift, address: text(data, "address", 300), wants_tax: wantsTax ? "yes" : "", pan: wantsTax ? text(data, "pan", 10).toUpperCase() : "" };
+  if (data.indian !== "on") return "Please confirm that you are giving from India as an Indian citizen or organisation.";
+  if (e.address.length < 10) return "Please complete your address. It is printed on the receipt.";
+  if (wantsTax && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(e.pan)) return "Please check your PAN. It looks like ABCDE1234F.";
+  return e;
 }
 
-async function save(request: Request, form: "Members" | "Pledges"): Promise<Result> {
-  let data: Record<string, unknown>;
-  try {
-    data = await request.json();
-    if (!data || typeof data !== "object") throw new Error("not an object");
-  } catch {
-    return fail("We could not read the form.");
-  }
-  if (data.website) return { status: 200, body: { ok: true } }; // spam trap, quietly ignored
-  if (data.consent !== "on") return fail("Please tick the consent box.");
-
-  const entry = form === "Members" ? readMember(data) : readPledge(data);
+export async function join(request: Request) {
+  const data = await readForm(request);
+  if (data instanceof Response) return data;
+  const entry = readMember(data);
   if (typeof entry === "string") return fail(entry);
-
-  const { GOOGLE_SCRIPT_URL: url, GOOGLE_SCRIPT_SECRET: secret } = process.env;
-  if (!url || !secret) return fail("This form is not connected yet, so nothing was sent.", 503);
-
   try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ form, secret, ...entry }),
-      signal: AbortSignal.timeout(25_000),
-    });
-    const reply = await res.json();
-    if (!reply.ok) throw new Error("The Google script refused the entry");
-    return { status: 200, body: { ok: true } };
+    const token = randomUUID();
+    const reply = await addMember({ ...entry, token });
+    if (reply.duplicate) return Response.json({ ok: true, message: "This mobile number is already registered. If you gave us an email address, we have sent your card link there again." });
+    return Response.json({ ok: true, next: `/member/${token}` });
   } catch (error) {
-    console.error("Form not saved:", form, error instanceof Error ? error.message : error);
-    return fail("We could not send this. Your details are still here, so please try again in a minute.", 502);
+    console.error("Member not saved:", error instanceof Error ? error.message : "unknown");
+    return fail(TRY_AGAIN, 502);
+  }
+}
+
+export async function pledge(request: Request) {
+  const data = await readForm(request);
+  if (data instanceof Response) return data;
+  const entry = readGift(data);
+  if (typeof entry === "string") return fail(entry);
+  try {
+    await addPledge(entry);
+    return Response.json({ ok: true });
+  } catch (error) {
+    console.error("Pledge not saved:", error instanceof Error ? error.message : "unknown");
+    return fail(TRY_AGAIN, 502);
   }
 }

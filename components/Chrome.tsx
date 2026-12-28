@@ -2,13 +2,13 @@ import Image from "next/image";
 import { nav, site } from "@/lib/content";
 
 // The parts around the page: header, footer and the phone button bar.
-const Logo = () => (
-  <a className="home" href="#top">
+export const Logo = () => (
+  <a className="home" href="/">
     <Image src="/logo.png" alt={site.name} width={945} height={372} preload />
   </a>
 );
 
-export function Header() {
+export function Header({ pay }: { pay: boolean }) {
   return (
     <header>
       <div className="in">
@@ -23,7 +23,7 @@ export function Header() {
             Join
           </a>
           <a className="btn" href="#fund">
-            Pledge
+            {pay ? "Donate" : "Pledge"}
           </a>
         </nav>
       </div>
@@ -37,7 +37,7 @@ export function Footer() {
     <footer>
       <div className="in">
         <Logo />
-        {[...nav, { label: "Join", href: "#join" }, { label: "Pledge", href: "#fund" }].map((n) => (
+        {[...nav, { label: "Join", href: "#join" }, { label: "Give", href: "#fund" }].map((n) => (
           <a key={n.href} href={n.href}>
             {n.label}
           </a>
@@ -48,14 +48,14 @@ export function Footer() {
   );
 }
 
-export function PhoneBar() {
+export function PhoneBar({ pay }: { pay: boolean }) {
   return (
     <div className="bar">
       <a className="btn alt" href="#join">
         Join us
       </a>
       <a className="btn" href="#fund">
-        Pledge
+        {pay ? "Donate" : "Pledge"}
       </a>
     </div>
   );

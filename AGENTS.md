@@ -1,33 +1,37 @@
 # Neer Valam Foundation website
 
-Next.js (App Router), TypeScript, plain CSS. One page, two forms. Read this before changing anything.
+Next.js (App Router), TypeScript, plain CSS. Read this before changing anything. The step-by-step plan is in `docs/build-plan.md`.
 
 ## Where things are
-- `lib/content.ts`: all words, numbers, form choices, contact details. Change text here, not in components.
-- `components/Sections.tsx`: the page sections. `components/PondScroll.tsx`: the scroll animation.
-- `components/JoinForm.tsx`, `components/PledgeForm.tsx`: the forms.
-- `lib/submit.ts`: server checks and saving to Google Sheets. `docs/google-sheet.gs`: the script on the Google side.
+- `lib/content.ts`: all words, numbers, choices, contact and legal details. Change text here, not in components.
+- `components/Sections.tsx`: home page sections. `components/PondScroll.tsx`: the scroll animation.
+- `components/JoinForm.tsx`, `DonateForm.tsx`, `PledgeForm.tsx`: the forms. `components/Shell.tsx`: frame for card and receipt pages.
+- `lib/submit.ts`: server checks. `lib/store.ts`: every read and write. `lib/razorpay.ts`: payments. `lib/config.ts`: which mode is on.
+- `docs/google-sheet.gs`: the Google side. `docs/journey.md`: how joining, donating and tax work.
 - `app/globals.css`: all styling. Colours are variables at the top.
 
 ## Design rules
 - Black, white and soft grey lead. Logo blue `#02b0fa` is only for water and small accents. Never large blue areas.
 - Bodoni Moda for big headings, Manrope for everything else. Do not change the logo.
-- Every change must work at 360px wide with no sideways scrolling, and by keyboard.
-- Respect `prefers-reduced-motion`.
+- Reuse the classes in `app/globals.css` (`band`, `in`, `btn`, `lead`) before writing new ones. Do not add Tailwind or a UI library.
+- Every change must work at 360px wide with no sideways scrolling, and by keyboard. Respect `prefers-reduced-motion`.
 
 ## Honesty rules
-- Never invent results, testimonials, partner logos, celebrity names or photos. Goals must be labelled as goals.
-- Do not claim tax benefits (80G, 12A, CSR) until the Foundation confirms its registration.
-- Pledges are not payments. Never collect card, bank, PAN or Aadhaar details in these forms.
+- Never invent results, projects, testimonials, partner logos, team members, celebrity names or photos. Label goals as goals.
+- When a fact is missing, leave a clearly marked blank and list it for the owner.
+- Never fill in `legal` in `lib/content.ts` yourself. Only the owner may, from the certificates.
+- Do not change the tax wording on the receipt unless the owner says their CA has approved it.
 
 ## Security rules
-- Secrets live only in `.env.local`. Never print them, commit them or prefix them with `NEXT_PUBLIC_`.
-- If you add a form field, add it in the component, in `lib/submit.ts` and in `docs/google-sheet.gs`.
-- Never log people's names, numbers or emails.
+- Secrets live only in `.env.local`. Never print, commit or prefix them with `NEXT_PUBLIC_`.
+- A donation is "paid" only after Razorpay's signature is checked on the server. Never trust the browser.
+- Never collect card numbers, bank details or Aadhaar. PAN is collected only in the donation form, only when a tax certificate is wanted, and always shown masked.
+- Never log names, numbers, emails, PANs or private links. Member and receipt links are secret.
+- A new form field must be added in the component, `lib/submit.ts` and `docs/google-sheet.gs`.
 
 ## Before you say a task is done
 Run `npm run typecheck` and `npm run build`. Both must pass. Then check the page in the browser on phone and desktop widths.
-Next.js guides for the installed version are in `node_modules/next/dist/docs/`; prefer them to memory.
+Do one step of the plan at a time, then stop and show the owner.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { roles, rolesWithWaterBody, states } from "@/lib/content";
 import { useChoices } from "./Choices";
@@ -12,7 +13,9 @@ export default function JoinForm() {
   const { role, setRole } = useChoices();
   const [name, setName] = useState("");
   const [district, setDistrict] = useState("");
-  const form = useForm("/api/join", "Thank you. Your membership form has reached us, and we will contact you.", () => {
+  const router = useRouter();
+  const form = useForm("/api/join", "Thank you. We have your form.", (reply) => {
+    if (reply.next) return router.push(reply.next); // the new member card
     setName("");
     setDistrict("");
     setRole("");
@@ -23,7 +26,7 @@ export default function JoinForm() {
       <div className="in two">
         <div>
           <h2>Put your name to it</h2>
-          <p className="lead">Tell us where you are and how you want to help. Your card fills in as you type.</p>
+          <p className="lead">Tell us where you are and how you want to help. Your card fills in as you type, and you get your member ID straight away.</p>
           <div className="mcard" aria-hidden="true">
             <svg viewBox="0 0 430 271" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="#e2e2df" strokeWidth="1.4">
               <ellipse cx="350" cy="196" rx="28" ry="12" stroke="#02b0fa" strokeWidth="2.4" />
@@ -47,7 +50,7 @@ export default function JoinForm() {
             <input name="mobile" type="tel" autoComplete="tel" required pattern="[+0-9 \-]{10,16}" maxLength={16} />
           </label>
           <label>
-            Email <small>(optional)</small>
+            Email <small>(optional, to receive your card link)</small>
             <input name="email" type="email" autoComplete="email" maxLength={120} />
           </label>
           <label>
@@ -92,7 +95,7 @@ export default function JoinForm() {
           <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
           <div className="w">
             <button className="btn" disabled={form.sending}>
-              Send my membership form
+              Become a member
             </button>
           </div>
           <p className={form.className} role="status">
