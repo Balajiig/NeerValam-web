@@ -11,7 +11,8 @@ const text = (data: Data, key: string, max: number) => (typeof data[key] === "st
 const isPhone = (v: string) => /^[+0-9 -]{10,16}$/.test(v) && v.replace(/\D/g, "").length >= 10;
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
-export const fail = (message: string, status = 400) => Response.json({ ok: false, message }, { status });
+/** `field` is the input the message belongs to, so the form can show it there. */
+export const fail = (message: string, status = 400, field?: string) => Response.json({ ok: false, message, field }, { status });
 export const TRY_AGAIN = "We could not send this. Your details are still here, so please try again in a minute.";
 
 /** Reads a form, stops spam robots and checks consent. Gives the data, or the answer to send back. */
@@ -33,13 +34,17 @@ function readPerson(data: Data) {
   return { name: text(data, "name", 100), mobile: text(data, "mobile", 16), email: text(data, "email", 120) };
 }
 
-function readMember(data: Data): Entry | string {
+function readMember(data: Data): Entry | Response {
+  const wrong = (field: string, message: string) => fail(message, 400, field);
   const e = { ...readPerson(data), role: text(data, "role", 80), state: text(data, "state", 60), district: text(data, "district", 80), water_body: text(data, "water_body", 200), note: text(data, "note", 1000) };
-  if (!e.name || !e.district) return "Please complete your name and district.";
-  if (!isPhone(e.mobile)) return "Please check your mobile number.";
-  if (e.email && !isEmail(e.email)) return "Please check your email address.";
-  if (!(roles as readonly string[]).includes(e.role) || !states.includes(e.state)) return "Please choose a role and a state.";
-  if (rolesWithWaterBody.includes(e.role) && !e.water_body) return "Please name the water body and village.";
+  if (!e.name) return wrong("name", "Please enter your full name.");
+  if (!isPhone(e.mobile)) return wrong("mobile", "Please check this number. It needs at least 10 digits.");
+  if (e.email && !isEmail(e.email)) return wrong("email", "Please check this email address, or leave it empty.");
+  if (!states.includes(e.state)) return wrong("state", "Please choose your state or union territory.");
+  if (!e.district) return wrong("district", "Please enter your district.");
+  if (!(roles as readonly string[]).includes(e.role)) return wrong("role", "Please choose how you want to help.");
+  if (!rolesWithWaterBody.includes(e.role)) e.water_body = "";
+  else if (!e.water_body) return wrong("water_body", "Please give the name of the water body and its village.");
   return e;
 }
 
@@ -70,11 +75,12 @@ export async function join(request: Request) {
   const data = await readForm(request);
   if (data instanceof Response) return data;
   const entry = readMember(data);
-  if (typeof entry === "string") return fail(entry);
+  if (entry instanceof Response) return entry;
   try {
     const token = randomUUID();
     const reply = await addMember({ ...entry, token });
-    if (reply.duplicate) return Response.json({ ok: true, message: "This mobile number is already registered. If you gave us an email address, we have sent your card link there again." });
+    // Never opens the existing card: anyone could type someone else's number.
+    if (reply.duplicate) return fail(`This mobile number is already registered.${storeMode === "google" ? " If you gave an email address when you joined, check it for your card link." : ""}`, 409, "mobile");
     return Response.json({ ok: true, next: `/member/${token}` });
   } catch (error) {
     console.error("Member not saved:", error instanceof Error ? error.message : "unknown");

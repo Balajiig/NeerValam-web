@@ -63,7 +63,7 @@ form>.w{grid-column:1/-1}
 form label,legend{font-weight:500;display:block}
 form small{font-weight:400;color:var(--soft);font-size:15px}
 form input:not([type=checkbox],[type=radio]),select,textarea{width:100%;min-height:48px;margin-top:4px;padding:8px 12px;border:1px solid #7d878d;border-radius:6px;background:#fff;color:var(--ink);font:inherit;font-size:17px;line-height:1.4}
-:user-invalid{border-color:#b3261e!important}
+form :user-invalid,form [aria-invalid=true]{border-color:#b3261e!important}
 fieldset{border:0;padding:0;margin:0}
 .chk{display:grid!important;grid-template-columns:24px minmax(0,1fr);gap:12px;font-weight:400!important}
 .chk input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--deep)}
@@ -141,8 +141,6 @@ details[open] summary::after{transform:rotate(225deg);top:29px}
 details p{margin:0 0 20px;color:var(--soft)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:36px 72px;align-items:start}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-.jo{background:var(--mist)}
-.jo form{border:1px solid var(--line)}
 .fu{background:var(--night);color:#fff;}
 .fu .lead{color:#b9bbbd}
 .tick{list-style:none;padding:0;margin:26px 0 0}
@@ -164,13 +162,66 @@ footer .home{margin-right:auto}
 .voice h2{font-size:clamp(44px,7.4vw,100px);line-height:.95}
 .voice .btn{margin-top:22px}
 @media(max-width:800px){.voice .in{grid-template-columns:minmax(0,1fr)}}
-.mcard{position:relative;aspect-ratio:1.586;max-width:430px;margin-top:34px;background:#fff;border-radius:18px;box-shadow:0 26px 60px #0003,0 2px 6px #0002;overflow:hidden;padding:clamp(18px,5%,26px);display:flex;flex-direction:column}
-.mcard svg{position:absolute;inset:0;width:100%;height:100%}
-.mcard>*{position:relative}
-.mcard img{width:44%;height:auto;margin-left:-6px}
-.mcard b{margin-top:auto;font:500 clamp(25px,3vw,34px)/1.1 var(--serif);overflow-wrap:anywhere}
-.mcard span{color:var(--soft);font-size:15px;overflow-wrap:anywhere}
 .cap{font-size:15px;color:var(--soft);margin-top:18px}
+
+/* The member card. Sizes follow the card's own width (cqw), so it looks the same everywhere. */
+.cardbox{container-type:inline-size;width:100%;max-width:560px}
+.mcard{position:relative;display:flex;flex-direction:column;min-height:62cqw;padding:max(18px,5.6cqw);background:#fff;border-radius:max(14px,3.4cqw);box-shadow:0 30px 60px #0003,0 2px 6px #0002;overflow:hidden}
+.mcard>*{position:relative}
+.mcard>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.ctop img:first-child{width:40%;height:auto;margin-left:-4px}
+.ctop .qr{width:max(84px,18cqw);height:auto;aspect-ratio:1}
+.ctop em{padding:3px 12px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--soft);font-size:13px;font-style:normal}
+.mcard b{margin-top:auto;padding-top:18px;font:500 max(28px,8.4cqw)/1.12 var(--serif);overflow-wrap:anywhere}
+.mcard b.long{font-size:max(24px,6.6cqw)}
+.mcard b.xlong{font-size:max(21px,5.2cqw)}
+.mcard .crole{color:var(--soft);font-size:max(14px,3cqw);line-height:1.4;overflow-wrap:anywhere}
+.mcard dl{display:flex;flex-wrap:wrap;gap:8px max(18px,5cqw);margin:max(12px,3cqw) 0 0;padding-top:max(10px,2.6cqw);border-top:2px solid var(--blue)}
+.mcard dt{font-size:12px;line-height:1.5;color:var(--soft)}
+.mcard dd{margin:0;font-size:max(14px,2.9cqw);font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.mcard .empty{color:#6d7073}
+.mcard dd.empty{font-weight:500}
+.arrive{margin-top:32px;animation:arrive .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes arrive{from{opacity:0;transform:translateY(28px) rotate(-4deg)}}
+
+/* Membership page */
+.join{background:var(--mist);padding-top:clamp(32px,4vw,56px)}
+.join .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px clamp(32px,5vw,72px);align-items:start}
+.join h1{font-size:clamp(40px,5vw,66px);line-height:1;letter-spacing:-.02em}
+.tilt{margin:clamp(26px,3vw,40px) 0 14px;transform:rotate(-4deg)}
+.join form{border:1px solid var(--line)}
+.err{display:block;margin-top:6px;color:#b3261e;font-size:15px;font-weight:600;line-height:1.4}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.roles label{position:relative;display:grid}
+.roles label:last-child:nth-child(odd){grid-column:1/-1}
+.roles input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.roles span{padding:14px 16px;border:1px solid #7d878d;border-radius:12px}
+.roles b{display:block;font-weight:600;line-height:1.3}
+.roles small{display:block;margin-top:4px;line-height:1.4}
+.roles input:hover+span{border-color:var(--ink);background:var(--mist)}
+.roles :checked+span{background:var(--ink)!important;border-color:var(--ink);color:#fff}
+.roles :checked+span small{color:#c9cbcd}
+.roles :focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}
+.roles [aria-invalid=true]+span{border-color:#b3261e}
+.more,.more:first-child{border:0}
+.more summary{display:inline-block;padding:6px 30px 6px 0;font-size:17px;text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--blue);text-decoration-thickness:2px}
+.more summary::after{top:13px;right:6px;width:8px;height:8px}
+.more[open] summary::after{top:17px}
+.after{list-style:none;counter-reset:n;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 48px}
+.after li{counter-increment:n;border-top:1px solid var(--ink);padding-top:16px}
+.after li::before{content:counter(n);display:block;margin-bottom:14px;font:500 52px/1 var(--serif)}
+.after p{color:var(--soft);margin-top:6px}
+.joinfaq{padding-top:0}
+.blank{display:inline-block;padding:6px 12px;border:1px dashed var(--ink);color:var(--ink)!important}
+.soon{background:var(--mist);min-height:60vh}
+.soon h1{font-size:clamp(40px,6vw,76px);line-height:1;letter-spacing:-.02em}
+.soon .btn{margin-top:28px}
+@media(max-width:900px){.join .in{grid-template-columns:minmax(0,1fr)}
+.join .in>*{width:100%;max-width:600px;margin-inline:auto}
+.after{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.roles{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px) and (min-height:680px){.gift{position:sticky;top:104px}}
 
 /* Member card, receipt and check pages */
 .shell{min-height:100vh;background:var(--mist)}
@@ -178,12 +229,6 @@ footer .home{margin-right:auto}
 .slim{max-width:760px}
 .left{justify-content:flex-start;align-items:center;margin-top:28px}
 .demo{max-width:none;margin:0;padding:10px 20px;background:#fff3cd;color:#4d3800;text-align:center;font-weight:600;font-size:15px}
-.mcard.id{max-width:560px;padding:clamp(18px,5vw,32px);aspect-ratio:auto;min-height:330px}
-.mcard.id>img:first-child{width:40%;height:auto;margin-left:-4px}
-.mcard.id .qr{position:absolute;top:clamp(18px,5vw,32px);right:clamp(18px,5vw,32px);width:92px;height:92px;margin:0}
-.mcard.id b{margin-top:auto;padding-top:34px;font-size:clamp(28px,5vw,40px)}
-.mcard.id dl{display:flex;flex-wrap:wrap;gap:12px 30px;margin:20px 0 0;padding-top:16px;border-top:3px solid var(--blue)}
-.mcard.id dt{font-size:13px;color:var(--soft)}.mcard.id dd{margin:0;font-weight:600}
 .next{font-size:32px;margin-top:56px}.then{padding-left:1.3em}.then li{margin-top:8px}
 .panel{background:#fff;color:var(--ink);padding:clamp(20px,3vw,36px);border-radius:14px}.panel .big{font:500 52px/1.1 var(--serif)}
 .receipt{position:relative;margin-top:36px;background:#fff;border:1px solid var(--line);padding:clamp(20px,5vw,44px);font-size:16px}

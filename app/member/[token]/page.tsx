@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { DownloadCard } from "@/components/CardActions";
+import MemberCard from "@/components/MemberCard";
 import Shell from "@/components/Shell";
 import { payMode, siteUrl } from "@/lib/config";
 import { longDate } from "@/lib/format";
@@ -20,17 +20,8 @@ export default async function MemberPage({ params }: { params: Promise<{ token: 
     <Shell>
       <h1>Welcome, {member.name}</h1>
       <p className="lead">You are now a member. This is your ID card.</p>
-      <div className="mcard id" id="card">
-        <Image src="/logo.png" alt="Neer Valam Foundation" width={945} height={372} preload unoptimized />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="qr" src={qr} alt="Code to check this card" />
-        <b>{member.name}</b>
-        <span>{member.role}</span>
-        <dl>
-          <div><dt>Member ID</dt><dd>{member.member_id}</dd></div>
-          <div><dt>District</dt><dd>{member.district}</dd></div>
-          <div><dt>Joined</dt><dd>{longDate(member.joined)}</dd></div>
-        </dl>
+      <div className="arrive">
+        <MemberCard name={member.name} role={member.role} district={member.district} issued={{ id: member.member_id, joined: longDate(member.joined), qr }} />
       </div>
       <div className="row2 left">
         <DownloadCard id={member.member_id} />

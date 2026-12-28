@@ -1,101 +1,113 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { roles, rolesWithWaterBody, states } from "@/lib/content";
+import { joinHints, joinPage, roles, roleText, rolesWithWaterBody, states } from "@/lib/content";
 import { useChoices } from "./Choices";
+import MemberCard from "./MemberCard";
 import { useForm } from "./useForm";
-
-const rings = [[62, 28], [102, 47], [148, 69], [200, 94], [258, 122]];
 
 export default function JoinForm() {
   const { role, setRole } = useChoices();
   const [name, setName] = useState("");
   const [district, setDistrict] = useState("");
   const router = useRouter();
-  const form = useForm("/api/join", "Thank you. We have your form.", (reply) => {
-    if (reply.next) return router.push(reply.next); // the new member card
-    setName("");
-    setDistrict("");
-    setRole("");
-  });
+  const form = useForm("/api/join", "Your card is ready. Opening it now…", (reply) => reply.next && router.push(reply.next), false, joinHints);
+
+  // Joins a field to its error, so a screen reader reads both.
+  const field = (key: string) => ({ name: key, "aria-invalid": Boolean(form.errors[key]), "aria-describedby": form.errors[key] ? `${key}-error` : undefined });
+  const error = (key: string) =>
+    form.errors[key] ? (
+      <span className="err" id={`${key}-error`}>
+        {form.errors[key]}
+      </span>
+    ) : null;
 
   return (
-    <section className="band jo" id="join">
-      <div className="in two">
-        <div>
-          <h1>Put your name to it</h1>
-          <p className="lead">Tell us where you are and how you want to help. Your card fills in as you type, and you get your member ID straight away.</p>
-          <div className="mcard" aria-hidden="true">
-            <svg viewBox="0 0 430 271" preserveAspectRatio="xMaxYMax slice" fill="none" stroke="#e2e2df" strokeWidth="1.4">
-              <ellipse cx="350" cy="196" rx="28" ry="12" stroke="#02b0fa" strokeWidth="2.4" />
-              {rings.map(([rx, ry]) => (
-                <ellipse key={rx} cx="350" cy="196" rx={rx} ry={ry} />
-              ))}
-            </svg>
-            <Image src="/logo.png" alt="" width={945} height={372} />
-            <b>{name.trim() || "Your name here"}</b>
-            <span>{[role || "Member", district.trim()].filter(Boolean).join(" · ")}</span>
+    <section className="band join">
+      <div className="in">
+        <div className="gift">
+          <h1>{joinPage.title}</h1>
+          <p className="lead">{joinPage.lead}</p>
+          <div className="tilt" aria-hidden="true">
+            <MemberCard name={name.trim()} role={role} district={district.trim()} />
           </div>
-          <p className="cap">Preview of your member card. No experience needed to join.</p>
         </div>
-        <form onSubmit={form.submit} noValidate>
-          <label>
-            Full name
-            <input name="name" autoComplete="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
-          </label>
-          <label>
-            Mobile number
-            <input name="mobile" type="tel" autoComplete="tel" required pattern="[+0-9 \-]{10,16}" maxLength={16} />
-          </label>
-          <label>
-            Email <small>(optional, to receive your card link)</small>
-            <input name="email" type="email" autoComplete="email" maxLength={120} />
-          </label>
-          <label>
-            I want to join as
-            <select name="role" required value={role} onChange={(e) => setRole(e.target.value)}>
-              <option value="">Choose one</option>
-              {roles.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            State or union territory
-            <select name="state" required defaultValue="">
+        <form onSubmit={form.submit} onChange={form.changed} noValidate aria-label="Become a member">
+          <div className="w">
+            <label htmlFor="name">Full name</label>
+            <input id="name" {...field("name")} autoComplete="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+            {error("name")}
+          </div>
+          <div>
+            <label htmlFor="mobile">Mobile number</label>
+            <input id="mobile" {...field("mobile")} type="tel" autoComplete="tel" required pattern="[+0-9 \-]{10,16}" maxLength={16} />
+            {error("mobile")}
+          </div>
+          <div>
+            <label htmlFor="email">
+              Email <small>(optional)</small>
+            </label>
+            <input id="email" {...field("email")} type="email" autoComplete="email" maxLength={120} />
+            {error("email")}
+          </div>
+          <div>
+            <label htmlFor="state">State or union territory</label>
+            <select id="state" {...field("state")} required defaultValue="">
               <option value="">Choose one</option>
               {states.map((s) => (
                 <option key={s}>{s}</option>
               ))}
             </select>
-          </label>
-          <label>
-            District
-            <input name="district" required maxLength={80} value={district} onChange={(e) => setDistrict(e.target.value)} />
-          </label>
+            {error("state")}
+          </div>
+          <div>
+            <label htmlFor="district">District</label>
+            <input id="district" {...field("district")} required maxLength={80} value={district} onChange={(e) => setDistrict(e.target.value)} />
+            {error("district")}
+          </div>
+          <fieldset className="w" aria-describedby={form.errors.role ? "role-error" : undefined}>
+            <legend>How do you want to help?</legend>
+            {error("role")}
+            <div className="roles">
+              {roles.map((r, i) => (
+                <label key={r}>
+                  <input {...field("role")} type="radio" value={r} required checked={role === r} onChange={() => setRole(r)} aria-labelledby={`role-${i}`} aria-describedby={`role-${i}-text`} />
+                  <span>
+                    <b id={`role-${i}`}>{r}</b>
+                    <small id={`role-${i}-text`}>{roleText[r]}</small>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           {rolesWithWaterBody.includes(role) && (
-            <label className="w">
-              Water body name and village
-              <input name="water_body" required maxLength={200} />
-            </label>
+            <div className="w">
+              <label htmlFor="water_body">Water body name and village</label>
+              <input id="water_body" {...field("water_body")} required maxLength={200} />
+              {error("water_body")}
+            </div>
           )}
-          <label className="w">
-            Skills, equipment or anything else <small>(optional)</small>
-            <textarea name="note" rows={3} maxLength={1000} />
-          </label>
-          <label className="w chk">
-            <input type="checkbox" name="consent" required />
-            <span>
-              I am 18 or older, and I agree that Neer Valam Foundation may store these details and contact me about its work. I can ask
-              for them to be deleted.
-            </span>
-          </label>
+          <details className="w more">
+            <summary>
+              Add skills or equipment <small>(optional)</small>
+            </summary>
+            <textarea name="note" rows={3} maxLength={1000} aria-label="Skills or equipment" />
+          </details>
+          <div className="w">
+            <label className="chk">
+              <input type="checkbox" {...field("consent")} required />
+              <span>
+                I am 18 or older, and I agree that Neer Valam Foundation may store these details and contact me about its work. I can ask
+                for them to be deleted.
+              </span>
+            </label>
+            {error("consent")}
+          </div>
           <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
           <div className="w">
             <button className="btn" disabled={form.sending}>
-              Become a member
+              Get my member card
             </button>
           </div>
           <p className={form.className} role="status">

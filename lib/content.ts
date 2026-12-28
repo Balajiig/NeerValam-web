@@ -61,6 +61,19 @@ export const roles = [
 ] as const;
 export type Role = (typeof roles)[number];
 
+/** One line on what each person does, shown under each choice in the member form. */
+export const roleText: Record<Role, string> = {
+  Volunteer: "Lend a hand at surveys and site days.",
+  "Student or campus crew": "Form a crew at your college and help run a survey day.",
+  "Creator, artist, athlete or public figure": "Visit a site, tell its story and bring others along.",
+  "Engineer or surveyor": "Measure depth and silt, and help plan the work.",
+  "Machine owner or operator": "Bring or run the machines that move the silt.",
+  "Resident nominating a water body": "Tell us about one near you that no longer fills.",
+  "Panchayat or local body": "Put forward a water body in your area.",
+  "Company or CSR partner": "Take on a site or a cluster of villages.",
+  "NGO or club partner": "Work with us in the villages you know.",
+};
+
 /** Short names for links: /membership?role=campus opens the form with that role chosen. */
 export const roleLinks: Record<string, Role> = {
   volunteer: "Volunteer",
@@ -86,6 +99,40 @@ export const ways: { title: string; text: string; action: string; href: string }
   { title: "Fund the work", text: "Give towards surveys, digging, repairs or upkeep. Any amount from ₹100.", action: "Choose an amount", href: "/donate" },
   { title: "Partner with us", text: "Companies, clubs and NGOs can take on a site or a whole cluster of villages.", action: "Start a partnership", href: "/membership?role=company" },
 ];
+
+// ---- The membership page ----
+export const joinPage = {
+  title: "This card has your name on it",
+  lead: "Join the people bringing India’s ponds and lakes back, and get your own member ID card.",
+};
+/** Shown beside a field: first when it is empty, then when it looks wrong. */
+export const joinHints: Record<string, [string, string?]> = {
+  name: ["Please enter your full name."],
+  mobile: ["Please enter your mobile number.", "Please check this number. It needs at least 10 digits."],
+  email: ["Please enter your email address.", "Please check this email address, or leave it empty."],
+  state: ["Please choose your state or union territory."],
+  district: ["Please enter your district."],
+  role: ["Please choose how you want to help."],
+  water_body: ["Please give the name of the water body and its village."],
+  consent: ["Please tick this box so that we may store your details."],
+};
+export const joinSteps = [
+  { title: "Your card opens", text: "You get your member ID and a card you can download, straight away." },
+  { title: "We contact you", text: "We get in touch about work in your district." },
+  { title: "You join in", text: "You come to a survey or site day near you. No experience is needed." },
+];
+/** A "blank" is a decision only the Foundation can make. Put the answer in "a", then set "blank" to "". */
+export const joinFaqs = [
+  { q: "Does it cost anything?", a: "No payment is taken when you join on this page.", blank: "whether there will ever be a membership fee." },
+  { q: "How much time does it take?", a: "", blank: "how often members are asked to help, and how long a survey or site day lasts." },
+  { q: "Can I stop being a member?", a: "Yes. Ask us to stop your card and delete your details.", blank: "who to contact, and how soon it is done." },
+  { q: "What do you do with my details?", a: "We keep them in a private Google Sheet and use them to contact you about our work. Scanning your card never shows your name.", blank: "how long we keep them, and who in the Foundation can see them." },
+];
+/** Shown on the live site until the Google Sheet is connected. */
+export const opensSoon = {
+  membership: { title: "Membership opens soon", text: "We are still setting things up, so we cannot take your details yet. Please come back." },
+  donate: { title: "Giving opens soon", text: "We are still setting things up, so we cannot take donations or pledges yet. Please come back." },
+};
 
 export const plan = [
   { year: "Year 1, 2027", sites: 100, text: "Complete registrations and agreements, train survey teams, and prove the method and cost on the first sites." },
