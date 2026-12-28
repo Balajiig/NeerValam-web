@@ -26,3 +26,4 @@ Use a photo you have permission for, with clear space on the left for the headli
 ## Put it online
 Any host that runs Next.js works. Add `GOOGLE_SCRIPT_URL` and `GOOGLE_SCRIPT_SECRET` in the host's environment settings.
 Before launch, fill in the contact details in `lib/content.ts` and add a privacy page.
+# NeerValam-web
